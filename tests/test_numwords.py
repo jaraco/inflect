@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import pytest
 
@@ -502,3 +502,41 @@ def test_issue_217():
         p.number_to_words("1234567", group=3)
         == "one, two thirty-four, five sixty-seven"
     )
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1, 3])
+@pytest.mark.parametrize("as_string", [False, True])
+def test_threshold_integer_precision(offset, as_string):
+    p = inflect.engine()
+    number = 2**53 + offset
+    value = str(number) if as_string else number
+    assert p.number_to_words(value, threshold=number) == p.number_to_words(value)
+    assert p.number_to_words(value, threshold=number - 1) == f"{number:,}"
+
+
+@pytest.mark.parametrize("value", ["10.0000000000000001", "1" + "0" * 30 + ".1"])
+def test_threshold_decimal_precision(value):
+    p = inflect.engine()
+    threshold = int(Decimal(value))
+    assert p.number_to_words(value, threshold=threshold, comma="") == value
+
+
+@pytest.mark.parametrize("value", ["nan", "NaN", "inf", "-inf"])
+def test_threshold_nonfinite_unchanged(value):
+    p = inflect.engine()
+    expected = value if float(value) > 10 else p.number_to_words(value)
+    assert p.number_to_words(value, threshold=10) == expected
+
+
+@pytest.mark.parametrize("value", ["12th", "not a number", "sNaN"])
+def test_threshold_invalid_unchanged(value):
+    with pytest.raises(ValueError):
+        inflect.engine().number_to_words(value, threshold=10)
+
+
+def test_threshold_ignores_decimal_context_precision():
+    p = inflect.engine()
+    with localcontext() as context:
+        context.prec = 2
+        value = "10.0000000000000001"
+        assert p.number_to_words(value, threshold=10, comma="") == value

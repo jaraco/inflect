@@ -3930,6 +3930,16 @@ class engine:
     def _get_sign(num):
         return {'+': 'plus', '-': 'minus'}.get(num.lstrip()[0], '')
 
+    @staticmethod
+    def _above_threshold(num: str, threshold: int) -> bool:
+        try:
+            value = Decimal(num)
+        except InvalidOperation:
+            return float(num) > threshold
+        if not value.is_finite():
+            return float(num) > threshold
+        return value > threshold
+
     @typechecked
     def number_to_words(  # noqa: C901
         self,
@@ -3967,7 +3977,7 @@ class engine:
             num = format(Decimal(num), "f")
 
         # Handle "stylistic" conversions (up to a given threshold)...
-        if threshold is not None and float(num) > threshold:
+        if threshold is not None and self._above_threshold(num, threshold):
             spnum = num.split(".", 1)
             if comma:
                 spnum[0] = _group_thousands(spnum[0], comma)

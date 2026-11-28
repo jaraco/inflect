@@ -1,0 +1,1 @@
+Preserve numeric precision when comparing numbers with the number_to_words threshold.
