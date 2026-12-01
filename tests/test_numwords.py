@@ -364,8 +364,8 @@ def test_array():
             "9.87654",
             "nine point eight seven six five four",
             "nine, point, eight, seven, six, five, four",
-            "nine, point, eight, seventy-six, fifty-four",
-            "nine, point, eighty-seven, six fifty-four",
+            "nine, point, eighty-seven, sixty-five, four",
+            "nine, point, eight seventy-six, fifty-four",
             "ninth point eight seven six five four",
             "nine point eight seven six five fourth",
         ],
@@ -374,7 +374,7 @@ def test_array():
             "ninety-eight point seven six five four",
             "nine, eight, point, seven, six, five, four",
             "ninety-eight, point, seventy-six, fifty-four",
-            "ninety-eight, point, seven, six fifty-four",
+            "ninety-eight, point, seven sixty-five, four",
             "ninety-eighth point seven six five four",
             "ninety-eight point seven six five fourth",
         ],
@@ -382,7 +382,7 @@ def test_array():
             "987.654",
             "nine hundred and eighty-seven point six five four",
             "nine, eight, seven, point, six, five, four",
-            "nine, eighty-seven, point, six, fifty-four",
+            "nine, eighty-seven, point, sixty-five, four",
             "nine eighty-seven, point, six fifty-four",
             "nine hundred and eighty-seventh point six five four",
             "nine hundred and eighty-seven point six five fourth",
@@ -409,7 +409,7 @@ def test_array():
             "101.202.303",
             "one hundred and one point two zero two three zero three",
             "one, zero, one, point, two, zero, two, point, three, zero, three",
-            "one, zero one, point, two, zero two, point, three, zero three",
+            "one, zero one, point, twenty, two, point, thirty, three",
             "one zero one, point, two zero two, point, three zero three",
         ],
         [
@@ -442,6 +442,23 @@ def go(p, i):
 
     # eq_ !eval { p.number_to_words(42, and=>); 1; };
     # eq_ $@ =~ 'odd number of';
+
+
+def test_group_fraction_grouped_from_left():
+    # The integer part of a number is grouped from the right (so 12345 reads
+    # "one, twenty-three, forty-five"), but the digits of a fractional part are
+    # read left to right and must be grouped from the left, leaving any short
+    # group at the end.
+    p = inflect.engine()
+    assert p.number_to_words("12345", group=2) == "one, twenty-three, forty-five"
+    assert (
+        p.number_to_words("3.14159", group=2)
+        == "three, point, fourteen, fifteen, nine"
+    )
+    assert (
+        p.number_to_words("9.87654", group=3)
+        == "nine, point, eight seventy-six, fifty-four"
+    )
 
 
 def test_issue_131():

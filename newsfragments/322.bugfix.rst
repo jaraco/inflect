@@ -1,0 +1,1 @@
+``number_to_words`` now groups the digits of a fractional part from the left (so ``number_to_words("3.14159", group=2)`` reads ``"three, point, fourteen, fifteen, nine"``). The integer part is still grouped from the right. (#322)
