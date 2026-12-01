@@ -2031,6 +2031,19 @@ def _grouped_from_right(digits: str, size: int = 3) -> Iterator[str]:
     yield from (digits[i : i + size] for i in range(head, len(digits), size))
 
 
+def _grouped_from_left(digits: str, size: int = 3) -> Iterator[str]:
+    """
+    Yield ``digits`` in groups of ``size`` characters, aligned from the left.
+
+    Used for the digits of a fractional part, which are read left to right so
+    any short group falls at the end.
+
+    >>> list(_grouped_from_left("1234567", 2))
+    ['12', '34', '56', '7']
+    """
+    yield from (digits[i : i + size] for i in range(0, len(digits), size))
+
+
 def _passthrough_sign(func: Callable[..., str]) -> Callable[..., str]:
     """
     Wrap a magnitude transform so a leading ``+``/``-`` sign passes through.
@@ -3858,17 +3871,19 @@ class engine:
     def unitsub(self, mo: Match) -> str:
         return f"{self.unitfn(int(mo.group(1)), self.mill_count)}, "
 
-    def enword(self, num: str, group: int) -> str:
+    def enword(self, num: str, group: int, *, from_right: bool = True) -> str:
         # import pdb
         # pdb.set_trace()
 
         if group == 1:
             num = DIGIT_GROUP.sub(self.group1sub, num)
         elif group in (2, 3):
-            num = "".join(
-                self._render_group(part, group)
-                for part in _grouped_from_right(num, group)
+            grouped = (
+                _grouped_from_right(num, group)
+                if from_right
+                else _grouped_from_left(num, group)
             )
+            num = "".join(self._render_group(part, group) for part in grouped)
         elif int(num) == 0:
             num = self._number_args["zero"]
         elif int(num) == 1:
@@ -4004,7 +4019,10 @@ class engine:
             if group == 0 and not first:
                 chunk = self.enword(chunk, 1)
             else:
-                chunk = self.enword(chunk, group)
+                # The integer part (the first chunk) is grouped from the right,
+                # but a fractional part is read left to right, so group it from
+                # the left.
+                chunk = self.enword(chunk, group, from_right=bool(first))
 
             if chunk[-2:] == ", ":
                 chunk = chunk[:-2]
