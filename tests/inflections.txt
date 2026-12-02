@@ -308,6 +308,7 @@
                 genie  ->  genies|genii
     TODO:singular_noun 2 diff return values!           genius  ->  geniuses|genii
               Genoese  ->  Genoese
+            gentleman  ->  gentlemen
                 genus  ->  genera
                German  ->  Germans
                ghetto  ->  ghettos
@@ -532,6 +533,7 @@
             Nipponese  ->  Nipponese
                    no  ->  noes
                Norman  ->  Normans
+             nobleman  ->  noblemen
               nostrum  ->  nostrums
              noumenon  ->  noumena
                  nova  ->  novas|novae
