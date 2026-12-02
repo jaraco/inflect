@@ -198,6 +198,10 @@ pl_sb_irregular_s = {
 
 pl_sb_irregular = {
     "child": "children",
+    "godchild": "godchildren",
+    "grandchild": "grandchildren",
+    "schoolchild": "schoolchildren",
+    "stepchild": "stepchildren",
     "chili": "chilis|chilies",
     "brother": "brothers|brethren",
     "infinity": "infinities|infinity",
@@ -2084,6 +2088,13 @@ PRESENT_PARTICIPLE_REPLACEMENTS = (
 DIGIT = re.compile(r"\d")
 
 
+def _irregular_noun_key(word: str) -> str:
+    lowered = word.lower()
+    # Preserve hyphenated modifiers such as great-great- when replacing the head.
+    _, _, head = lowered.rpartition("-")
+    return head if head in ("grandchild", "grandchildren") else lowered
+
+
 class Words(str):
     lowered: str
     split_: list[str]
@@ -2859,7 +2870,7 @@ class engine:
             llen = len(word.last)
             return f"{word[:-llen]}{pl_sb_irregular_caps[word.last]}"
 
-        lowered_last = word.last.lower()
+        lowered_last = _irregular_noun_key(word.last)
         if lowered_last in pl_sb_irregular:
             llen = len(lowered_last)
             return f"{word[:-llen]}{pl_sb_irregular[lowered_last]}"
@@ -3363,9 +3374,10 @@ class engine:
             llen = len(words.last)
             return f"{word[:-llen]}{si_sb_irregular_caps[words.last]}"
 
-        if words.last.lower() in si_sb_irregular:
-            llen = len(words.last.lower())
-            return f"{word[:-llen]}{si_sb_irregular[words.last.lower()]}"
+        lowered_last = _irregular_noun_key(words.last)
+        if lowered_last in si_sb_irregular:
+            llen = len(lowered_last)
+            return f"{word[:-llen]}{si_sb_irregular[lowered_last]}"
 
         dash_split = words.lowered.split("-")
         if (" ".join(dash_split[-2:])).lower() in si_sb_irregular_compound:
