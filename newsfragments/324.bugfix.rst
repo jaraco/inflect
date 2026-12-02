@@ -1,0 +1,1 @@
+Correct the plural of nouns such as gentleman and nobleman while retaining lemans as the plural of leman.

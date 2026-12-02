@@ -202,6 +202,7 @@ pl_sb_irregular = {
     "brother": "brothers|brethren",
     "infinity": "infinities|infinity",
     "loaf": "loaves",
+    "leman": "lemans",
     "lore": "lores|lore",
     "hoof": "hoofs|hooves",
     "beef": "beefs|beeves",
@@ -856,7 +857,7 @@ pl_sb_C_im_list = ("goy", "seraph", "cherub")
 pl_sb_U_man_mans_list = """
     ataman caiman cayman ceriman
     desman dolman farman harman hetman
-    human leman ottoman shaman talisman
+    human ottoman shaman talisman
 """.split()  # noqa: SIM905
 pl_sb_U_man_mans_caps_list = """
     Alabaman Bahaman Burman German
