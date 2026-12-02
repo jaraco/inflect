@@ -8,6 +8,24 @@ def classical(request):
     return request.param
 
 
+@pytest.mark.parametrize(
+    ("singular", "plural"),
+    [
+        ("blitz", "blitzes"),
+        ("waltz", "waltzes"),
+        ("chintz", "chintzes"),
+        ("quiz", "quizzes"),
+        ("buzz", "buzzes"),
+        ("topaz", "topazes"),
+    ],
+)
+def test_final_z(classical, singular, plural):
+    engine = inflect.engine()
+    engine.classical(all=classical)
+    assert engine.plural_noun(singular) == plural
+    assert engine.singular_noun(plural) == singular
+
+
 @pytest.mark.parametrize("word", ['Times', 'Jones'])
 def test_pl_si(classical, word):
     p = inflect.engine()

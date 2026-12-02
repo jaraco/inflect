@@ -2988,8 +2988,9 @@ class engine:
                 if word.lowered[-k:] in v:
                     return f"{word}es"
 
-            if word.lowered[-2:-1] != "z":
-                return f"{word}zes"
+            if word.lowered[-2:-1] in set("bcdfghjklmnpqrstvwxyz"):
+                return f"{word}es"
+            return f"{word}zes"
 
         if word.lowered[-2:] == "ze":
             for k, v in pl_sb_ze_zes_bysize.items():
@@ -3501,7 +3502,7 @@ class engine:
         if words.lowered[-4:] == "eses" and word[0] == word[0].upper():
             return word[:-2]
 
-        if words.last.lower() in si_sb_z_zes:
+        if words.last.lower() in si_sb_z_zes or words.lowered.endswith("tzes"):
             return word[:-2]
 
         if words.last.lower() in si_sb_zzes_zz:
