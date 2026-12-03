@@ -3064,9 +3064,7 @@ class engine:
         transformed = transform(parts[pivot - 1]) or parts[pivot - 1]
 
         def assemble(head: str) -> str:
-            return " ".join(
-                parts[: pivot - 1] + [sep.join([head, parts[pivot], ''])]
-            ) + " ".join(parts[(pivot + 1) :])
+            return sep.join([*parts[: pivot - 1], head, *parts[pivot:]])
 
         # The transform may return a "modern|classical" alternation (e.g.
         # "brothers|brethren"); distribute it across each variant so the pipe
