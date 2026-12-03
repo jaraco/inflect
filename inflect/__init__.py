@@ -264,6 +264,7 @@ for k in list(si_sb_irregular_compound):
 
 # Z's that don't double
 
+pl_sb_z_consonants = frozenset("bcdfghjklmnpqrstvwxyz")
 pl_sb_z_zes_list = ("quartz", "topaz")
 pl_sb_z_zes_bysize = bysize(pl_sb_z_zes_list)
 
@@ -1427,6 +1428,7 @@ si_sb_oes_oe = (
 )
 
 si_sb_z_zes = ("quartzes", "topazes")
+si_sb_zes_ze = ("bonzes", "bronzes", "furzes", "yangtzes")
 
 si_sb_zzes_zz = ("buzzes", "fizzes", "frizzes", "razzes")
 
@@ -2988,8 +2990,9 @@ class engine:
                 if word.lowered[-k:] in v:
                     return f"{word}es"
 
-            if word.lowered[-2:-1] != "z":
-                return f"{word}zes"
+            if word.lowered[-2:-1] in pl_sb_z_consonants:
+                return f"{word}es"
+            return f"{word}zes"
 
         if word.lowered[-2:] == "ze":
             for k, v in pl_sb_ze_zes_bysize.items():
@@ -3509,6 +3512,9 @@ class engine:
 
         if words.lowered[-4:] == "zzes":
             return word[:-3]
+
+        if words.lowered.endswith("zes") and words.lowered[-4:-3] in pl_sb_z_consonants:
+            return word[:-1] if words.lowered.endswith(si_sb_zes_ze) else word[:-2]
 
         if word in si_sb_ches_che_case or words.last.lower() in si_sb_ches_che:
             return word[:-1]
