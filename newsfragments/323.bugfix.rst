@@ -1,0 +1,1 @@
+Preserve hyphens when pluralizing or singularizing compounds such as ``man-in-the-middle``.
