@@ -5,6 +5,25 @@ import pytest
 import inflect
 
 
+@pytest.mark.parametrize("decimal", [None, False, 0, ""])
+@pytest.mark.parametrize(
+    "number, expected",
+    [
+        ("1234", "one thousand, two hundred and thirty-four"),
+        (
+            "1234.56",
+            "one hundred and twenty-three thousand, four hundred and fifty-six",
+        ),
+    ],
+)
+def test_disabled_decimal_preserves_group_separators(decimal, number, expected):
+    p = inflect.engine()
+    assert p.number_to_words(number, decimal=decimal) == expected
+    assert p.number_to_words(number, decimal=decimal, comma=";") == expected.replace(
+        ",", ";"
+    )
+
+
 def test_loop():
     p = inflect.engine()
 
