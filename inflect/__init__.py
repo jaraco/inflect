@@ -61,7 +61,7 @@ import functools
 import itertools
 import re
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Context, Decimal, InvalidOperation
 from numbers import Number
 from re import Match
 from typing import (
@@ -4080,7 +4080,18 @@ class engine:
         'one hundred twenty and 00/100'
         """
         try:
-            amount = Decimal(str(num)).quantize(Decimal("0.01"), ROUND_HALF_UP)
+            amount = Decimal(str(num))
+            # The exponent of a zero says nothing about its magnitude.
+            adjusted = amount.adjusted() if amount else 0
+            if amount.is_finite() and adjusted >= 3 * len(mill):
+                raise NumOutOfRangeError
+            # Size the precision to the amount (plus the cents and a digit
+            # that rounding may carry), so that large amounts are not
+            # limited by the 28 digits of the default context.
+            context = Context(prec=max(adjusted, 0) + 4, traps=[InvalidOperation])
+            amount = amount.quantize(Decimal("0.01"), ROUND_HALF_UP, context)
+            # An amount that rounds to zero is not negative.
+            amount = abs(amount) if not amount else amount
             whole, cents = format(amount, "f").split(".")
         except (InvalidOperation, ValueError) as err:
             raise BadNumValueError from err
