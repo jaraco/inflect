@@ -61,7 +61,14 @@ import functools
 import itertools
 import re
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from decimal import ROUND_HALF_UP, Context, Decimal, InvalidOperation
+from decimal import (
+    MAX_EMAX,
+    MIN_EMIN,
+    ROUND_HALF_UP,
+    Context,
+    Decimal,
+    InvalidOperation,
+)
 from numbers import Number
 from re import Match
 from typing import (
@@ -4088,10 +4095,16 @@ class engine:
             # Size the precision to the amount (plus the cents and a digit
             # that rounding may carry), so that large amounts are not
             # limited by the 28 digits of the default context.
-            context = Context(prec=max(adjusted, 0) + 4, traps=[InvalidOperation])
+            context = Context(
+                prec=max(adjusted, 0) + 4,
+                Emax=MAX_EMAX,
+                Emin=MIN_EMIN,
+                clamp=0,
+                traps=[InvalidOperation],
+            )
             amount = amount.quantize(Decimal("0.01"), ROUND_HALF_UP, context)
             # An amount that rounds to zero is not negative.
-            amount = abs(amount) if not amount else amount
+            amount = amount.copy_abs() if not amount else amount
             whole, cents = format(amount, "f").split(".")
         except (InvalidOperation, ValueError) as err:
             raise BadNumValueError from err

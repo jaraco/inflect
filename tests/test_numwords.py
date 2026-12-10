@@ -1,3 +1,4 @@
+import decimal
 from decimal import Decimal, localcontext
 
 import pytest
@@ -497,13 +498,21 @@ def test_number_to_currency_large_amounts():
     assert p.number_to_currency("0E+40") == "zero and 00/100"
 
 
-def test_number_to_currency_ignores_global_decimal_context():
+def test_number_to_currency_ignores_global_decimal_context(monkeypatch):
     with localcontext() as context:
         context.prec = 5
         assert inflect.engine().number_to_currency(1234567.895) == (
             "one million, two hundred and thirty-four thousand, "
             "five hundred and sixty-seven and 90/100"
         )
+    with localcontext() as context:
+        context.prec, context.Emin, context.Emax = 1, 0, 9
+        assert inflect.engine().number_to_currency("-0") == "zero and 00/100"
+    monkeypatch.setattr(decimal.DefaultContext, "Emax", 2)
+    monkeypatch.setattr(decimal.DefaultContext, "clamp", 1)
+    assert inflect.engine().number_to_currency("123.45") == (
+        "one hundred and twenty-three and 45/100"
+    )
 
 
 @pytest.mark.parametrize("num", [10**36, "1e36", "1e999999999"])
