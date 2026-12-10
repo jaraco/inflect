@@ -1,0 +1,1 @@
+number_to_currency now writes amounts beyond 28 digits (up to the largest scale word, like number_to_words) instead of raising BadNumValueError, raises NumOutOfRangeError for larger amounts, and no longer writes "minus zero" for a negative amount that rounds to zero cents.

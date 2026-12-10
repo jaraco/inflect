@@ -1,4 +1,5 @@
-from decimal import Decimal
+import decimal
+from decimal import Decimal, localcontext
 
 import pytest
 
@@ -482,6 +483,47 @@ def test_number_to_currency_rounds_half_up():
     assert p.number_to_currency(2.675) == "two and 68/100"
     assert p.number_to_currency(2.674) == "two and 67/100"
     assert p.number_to_currency(Decimal("0.995")) == "one and 00/100"
+
+
+def test_number_to_currency_large_amounts():
+    p = inflect.engine()
+    assert p.number_to_currency(10**26) == "one hundred septillion and 00/100"
+    assert p.number_to_currency(Decimal("9999999999999999999999999999.995")) == (
+        p.number_to_words(10**28) + " and 00/100"
+    )
+    assert p.number_to_currency(Decimal(10**35 - 1) + Decimal("0.995")) == (
+        "one hundred decillion and 00/100"
+    )
+    assert p.number_to_currency(9.995) == "ten and 00/100"
+    assert p.number_to_currency("0E+40") == "zero and 00/100"
+
+
+def test_number_to_currency_ignores_global_decimal_context(monkeypatch):
+    with localcontext() as context:
+        context.prec = 5
+        assert inflect.engine().number_to_currency(1234567.895) == (
+            "one million, two hundred and thirty-four thousand, "
+            "five hundred and sixty-seven and 90/100"
+        )
+    with localcontext() as context:
+        context.prec, context.Emin, context.Emax = 1, 0, 9
+        assert inflect.engine().number_to_currency("-0") == "zero and 00/100"
+    monkeypatch.setattr(decimal.DefaultContext, "Emax", 2)
+    monkeypatch.setattr(decimal.DefaultContext, "clamp", 1)
+    assert inflect.engine().number_to_currency("123.45") == (
+        "one hundred and twenty-three and 45/100"
+    )
+
+
+@pytest.mark.parametrize("num", [10**36, "1e36", "1e999999999"])
+def test_number_to_currency_out_of_range(num):
+    with pytest.raises(inflect.NumOutOfRangeError):
+        inflect.engine().number_to_currency(num)
+
+
+@pytest.mark.parametrize("num", [-0.004, "-0.001", Decimal("-0.00"), "-0"])
+def test_number_to_currency_negative_zero(num):
+    assert inflect.engine().number_to_currency(num) == "zero and 00/100"
 
 
 @pytest.mark.parametrize("num", ["ten", "nan", "inf"])
