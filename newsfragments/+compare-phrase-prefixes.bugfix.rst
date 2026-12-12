@@ -1,1 +1,1 @@
-Require matching preceding words when comparing alternative plural forms in noun phrases and possessives.
+Compare all words in alternative plural noun phrases and possessives, rejecting unrelated modifiers while preserving compounds with multiple inflected nouns.

@@ -2704,7 +2704,13 @@ class engine:
 
         words1, words2 = map(Words, (word1, word2))
         if words1.split_[:-1] != words2.split_[:-1]:
-            return False
+            # Compounds may have alternative plurals for more than one noun.
+            return len(words1.split_) == len(words2.split_) and all(
+                left == right
+                or self._pl_check_plurals_N(left, right)
+                or self._pl_check_plurals_N(right, left)
+                for left, right in zip(words1.split_, words2.split_)
+            )
         pair = f"{words1.last}|{words2.last}"
 
         return (
