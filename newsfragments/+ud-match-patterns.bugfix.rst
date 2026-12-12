@@ -1,0 +1,1 @@
+User-defined inflection rules (``defnoun``, ``defverb``, ``defadj``, ``defa``, ``defan`` via ``ud_match``) now expand numbered backreferences beyond ``$1`` (such as ``$2``), skip ``None`` patterns instead of matching the literal word ``"None"``, and use ``re.fullmatch`` so alternation patterns and inline regex flags match only the full word.
