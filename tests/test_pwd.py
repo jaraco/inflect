@@ -554,6 +554,69 @@ class Test:
         assert inflect.engine().compare_nouns(sing, plur) == res
 
     @pytest.mark.parametrize(
+        'method,suffix',
+        (
+            ('compare', ''),
+            ('compare_nouns', ''),
+            ('compare', "'"),
+            ('compare_adjs', "'"),
+        ),
+    )
+    @pytest.mark.parametrize(
+        'word1,word2,result',
+        (
+            ('inverted indexes', 'clustered indices', False),
+            ('indexes', 'inverted indices', False),
+            ('Inverted indexes', 'inverted indices', False),
+            ('older brothers', 'younger brethren', False),
+            ('older indexes of matrixes', 'younger indices of matrices', False),
+            ('indexes of large matrixes', 'indices of small matrices', False),
+            ('indexes of matrixes', 'index of matrices', False),
+            ('indexes of matrixes', 'indices over matrices', False),
+            ('indexes of matrixes', 'indices of other matrices', False),
+            ('inverted indexes', 'inverted indices', 'p:p'),
+            ('older brothers', 'older brethren', 'p:p'),
+        ),
+    )
+    def test_compare_plural_phrase_prefixes(self, method, suffix, word1, word2, result):
+        compare = getattr(inflect.engine(), method)
+        assert compare(word1 + suffix, word2 + suffix) == result
+        assert compare(word2 + suffix, word1 + suffix) == result
+
+    @pytest.mark.parametrize(
+        'method,suffix',
+        (
+            ('compare', ''),
+            ('compare_nouns', ''),
+            ('compare', "'"),
+            ('compare_adjs', "'"),
+        ),
+    )
+    @pytest.mark.parametrize(
+        'singular',
+        (
+            'index of a matrix',
+            'brother of a brother',
+            'brother of a genie',
+            'genie of a brother',
+            'stigma of a stoma',
+            'older index of a large matrix',
+            'index of a matrix of a stigma',
+        ),
+    )
+    def test_compare_generated_compound_plurals(self, method, suffix, singular):
+        p = inflect.engine()
+        p.classical(all=False)
+        modern = p.plural_noun(singular)
+        p.classical(all=True)
+        classical = p.plural_noun(singular)
+        assert modern != classical
+
+        compare = getattr(p, method)
+        assert compare(modern + suffix, classical + suffix) == 'p:p'
+        assert compare(classical + suffix, modern + suffix) == 'p:p'
+
+    @pytest.mark.parametrize(
         'sing,plur,res',
         (
             ("runs", "runs", "eq"),
