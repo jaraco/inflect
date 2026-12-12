@@ -2702,8 +2702,10 @@ class engine:
             (".{2,}[yia]n", "xes", "ges"),
         )
 
-        words = map(Words, (word1, word2))
-        pair = "|".join(word.last for word in words)
+        words1, words2 = map(Words, (word1, word2))
+        if words1.split_[:-1] != words2.split_[:-1]:
+            return False
+        pair = f"{words1.last}|{words2.last}"
 
         return (
             pair in pl_sb_irregular_s.values()

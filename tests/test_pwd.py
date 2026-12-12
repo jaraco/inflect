@@ -554,6 +554,31 @@ class Test:
         assert inflect.engine().compare_nouns(sing, plur) == res
 
     @pytest.mark.parametrize(
+        'method,suffix',
+        (
+            ('compare', ''),
+            ('compare_nouns', ''),
+            ('compare', "'"),
+            ('compare_adjs', "'"),
+        ),
+    )
+    @pytest.mark.parametrize(
+        'word1,word2,result',
+        (
+            ('inverted indexes', 'clustered indices', False),
+            ('indexes', 'inverted indices', False),
+            ('Inverted indexes', 'inverted indices', False),
+            ('older brothers', 'younger brethren', False),
+            ('inverted indexes', 'inverted indices', 'p:p'),
+            ('older brothers', 'older brethren', 'p:p'),
+        ),
+    )
+    def test_compare_plural_phrase_prefixes(self, method, suffix, word1, word2, result):
+        compare = getattr(inflect.engine(), method)
+        assert compare(word1 + suffix, word2 + suffix) == result
+        assert compare(word2 + suffix, word1 + suffix) == result
+
+    @pytest.mark.parametrize(
         'sing,plur,res',
         (
             ("runs", "runs", "eq"),
