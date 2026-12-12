@@ -2224,13 +2224,17 @@ class engine:
     @typechecked
     def ud_match(self, word: Word, wordlist: Sequence[Word | None]) -> str | None:
         for i in range(len(wordlist) - 2, -2, -2):  # backwards through even elements
-            mo = re.search(rf"^{wordlist[i]}$", word, re.IGNORECASE)
+            pattern = wordlist[i]
+            if pattern is None:
+                continue
+            mo = re.fullmatch(pattern, word, re.IGNORECASE)
             if mo:
-                if wordlist[i + 1] is None:
+                replacement = wordlist[i + 1]
+                if replacement is None:
                     return None
                 pl = DOLLAR_DIGITS.sub(
-                    r"\\1", cast(Word, wordlist[i + 1])
-                )  # change $n to \n for expand
+                    lambda m: rf"\g<{int(m[1])}>", replacement
+                )  # change $n to \g<n> for expand
                 return mo.expand(pl)
         return None
 
