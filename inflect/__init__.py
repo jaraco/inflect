@@ -1731,6 +1731,10 @@ for _thecase, _plur, _gend_sing in (
 si_pron_acc_keys = enclose("|".join(si_pron["acc"]))
 si_pron_acc_keys_bysize = bysize(si_pron["acc"])
 
+# Every pronoun form in the tables. Pronouns are never verbs.
+pl_pron_plural_forms = frozenset(pl_pron_nom.values()) | frozenset(pl_pron_acc.values())
+pl_pron_forms = frozenset(pl_pron_nom) | frozenset(pl_pron_acc) | pl_pron_plural_forms
+
 
 def get_si_pron(thecase, word, gender) -> str:
     sing = si_pron[thecase][word]  # raises KeyError if not a pronoun
@@ -2853,6 +2857,10 @@ class engine:
         except KeyError:
             pass
 
+        # Already-plural pronouns that are not also table keys, e.g. "we".
+        if word.lowered in pl_pron_plural_forms:
+            return word
+
         # HANDLE ISOLATED IRREGULAR PLURALS
 
         if word.last in pl_sb_irregular_caps:
@@ -3161,6 +3169,9 @@ class engine:
         if mo:
             return False
         if WHITESPACE.search(word):
+            return False
+
+        if words.lowered in pl_pron_forms:
             return False
 
         if words.lowered == "quizzes":
