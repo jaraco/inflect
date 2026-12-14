@@ -1878,6 +1878,9 @@ A_explicit_an = re.compile(
 A_ordinal_an = re.compile(r"^([aefhilmnorsx]-?th)", re.IGNORECASE)
 
 A_ordinal_a = re.compile(r"^([bcdgjkpqtuvwyz]-?th)", re.IGNORECASE)
+# Numerals read with an initial vowel sound: eight..., eleven, eighteen
+# (8, 80, 800, 11, 18, 1,100 as "eleven hundred", 11,000, ...).
+A_numeral_an = re.compile(r"^(8|11(?![0-9])|18(?![0-9])|11,|18,|1100(?![0-9])|1800(?![0-9]))")
 
 
 # NUMERICAL INFLECTIONS
@@ -3620,6 +3623,8 @@ class engine:
         # HANDLE ORDINAL FORMS
         (A_ordinal_a, "a"),
         (A_ordinal_an, "an"),
+        # HANDLE NUMERALS
+        (A_numeral_an, "an"),
         # HANDLE SPECIAL CASES
         (A_explicit_an, "an"),
         (SPECIAL_AN, "an"),
