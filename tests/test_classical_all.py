@@ -2,6 +2,11 @@ import inflect
 
 
 class Test:
+    def test_default_thief_plural(self):
+        p = inflect.engine()
+
+        assert p.plural_noun("thief") == "thieves"
+
     def test_classical(self):
         p = inflect.engine()
 
