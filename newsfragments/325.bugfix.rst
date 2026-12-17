@@ -1,0 +1,2 @@
+Recognize the irregular forms of grandchild, schoolchild, stepchild, and
+godchild, including hyphenated forms such as great-grandchild.
