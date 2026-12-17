@@ -2095,6 +2095,14 @@ def _irregular_noun_key(word: str) -> str:
     return head if head in ("grandchild", "grandchildren") else lowered
 
 
+def _preserve_irregular_head_case(original: str, replacement: str) -> str:
+    if original.isupper():
+        return replacement.upper()
+    if original.istitle():
+        return replacement.title()
+    return replacement
+
+
 class Words(str):
     lowered: str
     split_: list[str]
@@ -2873,7 +2881,10 @@ class engine:
         lowered_last = _irregular_noun_key(word.last)
         if lowered_last in pl_sb_irregular:
             llen = len(lowered_last)
-            return f"{word[:-llen]}{pl_sb_irregular[lowered_last]}"
+            replacement = pl_sb_irregular[lowered_last]
+            if len(word.last) > llen:
+                replacement = _preserve_irregular_head_case(word[-llen:], replacement)
+            return f"{word[:-llen]}{replacement}"
 
         dash_split = word.lowered.split('-')
         if (" ".join(dash_split[-2:])).lower() in pl_sb_irregular_compound:
@@ -3377,7 +3388,10 @@ class engine:
         lowered_last = _irregular_noun_key(words.last)
         if lowered_last in si_sb_irregular:
             llen = len(lowered_last)
-            return f"{word[:-llen]}{si_sb_irregular[lowered_last]}"
+            replacement = si_sb_irregular[lowered_last]
+            if len(words.last) > llen:
+                replacement = _preserve_irregular_head_case(word[-llen:], replacement)
+            return f"{word[:-llen]}{replacement}"
 
         dash_split = words.lowered.split("-")
         if (" ".join(dash_split[-2:])).lower() in si_sb_irregular_compound:
