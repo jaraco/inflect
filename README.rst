@@ -52,7 +52,7 @@ Methods
 =======
 
 - ``plural``, ``plural_noun``, ``plural_verb``, ``plural_adj``, ``singular_noun``, ``no``, ``num``
-- ``compare``, ``compare_nouns``, ``compare_nouns``, ``compare_adjs``
+- ``compare``, ``compare_nouns``, ``compare_verbs``, ``compare_adjs``
 - ``a``, ``an``
 - ``present_participle``
 - ``ordinal``, ``number_to_words``, ``number_to_currency``
@@ -679,7 +679,7 @@ returned by the various ``compare`` methods encodes which of the
 three equality rules succeeded: "eq" is returned if the strings were
 identical, "s:p" if the strings were singular and plural respectively,
 "p:s" for plural and singular, and "p:p" for two distinct plurals.
-Inequality is indicated by returning an empty string.
+Inequality is indicated by returning the boolean ``False``.
 
 It should be noted that two distinct singular words which happen to take
 the same plural form are *not* considered equal, nor are cases where
@@ -695,10 +695,15 @@ Hence all of the following return false:
     p.compare("opus", "operas")  # ALTHOUGH "opus" -> "opera" -> "operas"
     p.compare("taxi", "taxes")  # ALTHOUGH "taxi" -> "taxis" -> "taxes"
 
-Note too that, although the comparison is "number-insensitive" it is *not*
-case-insensitive (that is, ``plural("time","Times")`` returns false. To obtain
-both number and case insensitivity, use the ``lower()`` method on both strings
-(that is, ``plural("time".lower(), "Times".lower())`` returns true).
+These comparisons are case-sensitive. To ignore case as well as number,
+call ``lower()`` on both arguments before comparing:
+
+    >>> import inflect
+    >>> p = inflect.engine()
+    >>> p.compare("time", "Times")
+    False
+    >>> p.compare("time".lower(), "Times".lower())
+    's:p'
 
 Related Functionality
 =====================
