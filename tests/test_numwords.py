@@ -502,3 +502,12 @@ def test_issue_217():
         p.number_to_words("1234567", group=3)
         == "one, two thirty-four, five sixty-seven"
     )
+
+
+def test_threshold_with_ordinal_and_grouped_strings():
+    p = inflect.engine()
+    assert p.number_to_words("5th", threshold=10) == "fifth"
+    assert p.number_to_words("12th", threshold=10) == "12th"
+    assert p.number_to_words(p.ordinal(1234), threshold=10) == "1,234th"
+    assert p.number_to_words("1,000", threshold=10) == "1,000"
+    assert p.number_to_words("1,000", threshold=2000) == "one thousand"

@@ -3967,14 +3967,18 @@ class engine:
             num = format(Decimal(num), "f")
 
         # Handle "stylistic" conversions (up to a given threshold)...
-        if threshold is not None and float(num) > threshold:
-            spnum = num.split(".", 1)
-            if comma:
-                spnum[0] = _group_thousands(spnum[0], comma)
-            try:
-                return f"{spnum[0]}.{spnum[1]}"
-            except IndexError:
-                return str(spnum[0])
+        if threshold is not None and num not in nth_suff:
+            # num may be an ordinal ("12th") or comma-grouped ("1,000"),
+            # both of which are accepted below; strip those decorations
+            # before comparing against the threshold.
+            ordinal_suffix = num[-2:] if num[-2:] in nth_suff else ""
+            digits = num[: -len(ordinal_suffix)] if ordinal_suffix else num
+            if float(digits.replace(",", "")) > threshold:
+                spnum = digits.replace(",", "").split(".", 1)
+                if comma:
+                    spnum[0] = _group_thousands(spnum[0], comma)
+                result = ".".join(spnum)
+                return f"{result}{ordinal_suffix}"
 
         if group < 0 or group > 3:
             raise BadChunkingOptionError
