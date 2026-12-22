@@ -250,6 +250,15 @@ def test_prespart():
     assert p.present_participle("mimics") == "mimicking"
     assert p.present_participle("be") == "being"
     assert p.present_participle("is") == "being"
+    # vowel-final verbs keep their final vowel before "-ing"
+    assert p.present_participle("taxis") == "taxiing"
+    assert p.present_participle("shoes") == "shoeing"
+    assert p.present_participle("canoes") == "canoeing"
+    assert p.present_participle("toes") == "toeing"
+    assert p.present_participle("dyes") == "dyeing"
+    assert p.present_participle("dies") == "dying"
+    assert p.present_participle("hoes") == "hoeing"
+    assert p.present_participle("echoes") == "echoing"
 
 
 def test_inflect_on_tuples():
