@@ -293,6 +293,10 @@ class Test:
             # Inflection may change the number of words; recasing should align
             # the words it can and leave any surplus untouched (#172).
             ("a cat", "cats", "cats"),
+            ("A cat", "cats", "cats"),
+            ("A DOG", "dogs", "DOGS"),
+            ("1 Day At A Time", "1 Days At Times", "1 Days At Times"),
+            ("Cat in A Hat", "Cats in Hats", "Cats in Hats"),
             ("Cats and dogs", "Cats and dogs plus mice", "Cats and dogs plus mice"),
         ):
             assert p.postprocess(orig, infl) == txt
@@ -303,10 +307,13 @@ class Test:
     def test_plural_phrase_changing_word_count(self):
         """
         Pluralizing a phrase whose word count changes should not raise
-        (previously an IndexError in postprocess). Ref #172.
+        (previously an IndexError in postprocess) and should preserve case
+        alignment when articles are dropped. Ref #172, #301.
         """
         p = inflect.engine()
         assert p.plural("I'm only here for a minute, John.")
+        assert p.plural("1 Day At A Time") == "1 Days At Times"
+        assert p.plural("Cat in A Hat") == "Cats in Hats"
 
     def test_partition_word(self):
         p = inflect.engine()

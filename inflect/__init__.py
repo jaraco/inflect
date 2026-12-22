@@ -57,6 +57,7 @@ from __future__ import annotations
 import ast
 import collections
 import contextlib
+import difflib
 import functools
 import itertools
 import re
@@ -2416,16 +2417,44 @@ class engine:
 
         # Try to fix word wise capitalization by restoring each inflected
         # word's case from the original word it came from. Inflecting a phrase
-        # can change the number of words (e.g. "a cat" -> "cats" drops the
-        # article), so pair the words positionally only as far as they align
-        # and leave any surplus inflected words untouched rather than indexing
-        # past the end of either sequence.
+        # can change the number of words (e.g. "a cat" -> "cats" or "1 Day At A
+        # Time" -> "1 Days At Times" drops the article), so align unchanged
+        # words first to avoid shifting capitalization onto the wrong word.
         originals = orig.split(" ")
-        recased = (
-            self._recase(original, word) for original, word in zip(originals, result)
+        if len(originals) == len(result):
+            return " ".join(
+                self._recase(original, word)
+                for original, word in zip(originals, result)
+            )
+
+        matcher = difflib.SequenceMatcher(
+            None,
+            [word.lower() for word in originals],
+            [word.lower() for word in result],
         )
-        surplus = result[len(originals) :]
-        return " ".join(itertools.chain(recased, surplus))
+        recased: list[str] = []
+        for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+            if tag == "equal":
+                recased.extend(
+                    self._recase(original, word)
+                    for original, word in zip(originals[i1:i2], result[j1:j2])
+                )
+            elif tag == "insert":
+                recased.extend(result[j1:j2])
+            elif tag == "replace":
+                orig_slice = originals[i1:i2]
+                res_slice = result[j1:j2]
+                if len(orig_slice) > len(res_slice):
+                    # When words (such as a leading article "A") are dropped,
+                    # right-align so the retained inflected word inherits case
+                    # from its corresponding head word rather than the dropped one.
+                    orig_slice = orig_slice[-len(res_slice) :]
+                recased.extend(
+                    self._recase(original, word)
+                    for original, word in zip(orig_slice, res_slice)
+                )
+                recased.extend(res_slice[len(orig_slice) :])
+        return " ".join(recased)
 
     def _recase(self, original: str, inflected: str) -> str:
         """
