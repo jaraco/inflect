@@ -252,6 +252,38 @@ def test_prespart():
     assert p.present_participle("is") == "being"
 
 
+@pytest.mark.parametrize(
+    ("verb", "participle"),
+    [
+        # unstressed last syllable: the consonant is not doubled
+        ("visits", "visiting"),
+        ("opens", "opening"),
+        ("develops", "developing"),
+        ("budgets", "budgeting"),
+        ("pivots", "pivoting"),
+        ("abandons", "abandoning"),
+        ("authors", "authoring"),
+        ("offers", "offering"),
+        ("banquets", "banqueting"),
+        # stressed last syllable: it is doubled
+        ("permits", "permitting"),
+        ("forgets", "forgetting"),
+        ("begins", "beginning"),
+        ("prefers", "preferring"),
+        ("abhors", "abhorring"),
+        ("eavesdrops", "eavesdropping"),
+        ("quits", "quitting"),
+        ("equips", "equipping"),
+        ("stops", "stopping"),
+        # never doubled after two vowels
+        ("waits", "waiting"),
+        ("rains", "raining"),
+    ],
+)
+def test_present_participle_doubling(verb, participle):
+    assert inflect.engine().present_participle(verb) == participle
+
+
 def test_inflect_on_tuples():
     p = inflect.engine()
     assert p.inflect("plural('egg', ('a', 'b', 'c'))") == "eggs"
