@@ -338,3 +338,29 @@ def get_data():
     filename = os.path.join(os.path.dirname(__file__), "inflections.txt")
     with open(filename, encoding='utf-8') as strm:
         return list(map(str.strip, strm))
+
+
+@pytest.mark.parametrize(
+    ("singular", "plural"),
+    [
+        # "ch" pronounced as "k"
+        ("epoch", "epochs"),
+        ("loch", "lochs"),
+        ("monarch", "monarchs"),
+        ("oligarch", "oligarchs"),
+        ("patriarch", "patriarchs"),
+        ("tech", "techs"),
+        ("biotech", "biotechs"),
+        ("triptych", "triptychs"),
+        ("stomach", "stomachs"),
+        # other words still get "es"
+        ("arch", "arches"),
+        ("church", "churches"),
+        ("march", "marches"),
+        ("search", "searches"),
+    ],
+)
+def test_plural_noun_ch(singular, plural):
+    p = inflect.engine()
+    assert p.plural_noun(singular) == plural
+    assert p.singular_noun(plural) == singular

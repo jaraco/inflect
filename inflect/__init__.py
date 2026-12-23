@@ -774,7 +774,23 @@ si_sb_U_o_os_bysize = bysize([f"{w}s" for w in pl_sb_U_o_os_endings])
 
 # UNCONDITIONAL "..ch" -> "..chs"
 
-pl_sb_U_ch_chs_list = ("czech", "eunuch", "stomach")
+pl_sb_U_ch_chs_list = (
+    "czech",
+    "diptych",
+    "epoch",
+    "eunuch",
+    "hierarch",
+    "loch",
+    "matriarch",
+    "monarch",
+    "oligarch",
+    "patriarch",
+    "pentateuch",
+    "stomach",
+    "tech",
+    "tetrarch",
+    "triptych",
+)
 
 (
     si_sb_U_ch_chs_list,
