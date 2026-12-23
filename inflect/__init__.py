@@ -2063,6 +2063,25 @@ def _group_thousands(integer_text: str, separator: str) -> str:
     return separator.join(_grouped_from_right(integer_text))
 
 
+# A final consonant is doubled before "-ing" only if the last syllable is
+# stressed ("permitting", but "visiting"). Spelling doesn't show the stress, so
+# list the verbs that are stressed on an ending that is usually unstressed.
+STRESSED_FINAL_SYLLABLE = re.compile(
+    r"^("
+    r"abhor"
+    r"|(con|de|in|pre|re|trans)fer|deter|(dis)?inter|aver"
+    r"|allot"
+    r"|(re)?(ad|com|e|o|per|re|sub|trans)mit|manumit"
+    r"|(be|mis|out|re|retro|un)fit|(baby|house)sit|outwit|(ac)?quit"
+    r"|abet|(be|for)get|regret|sublet|(be|in|off|out|pre|re|type|up)set"
+    r"|\w+(drop|stop|shop|crop|hop)"
+    r"|(co)?star|(de|dis|un)bar"
+    r")$"
+)
+UNSTRESSED_FINAL_SYLLABLE = re.compile(
+    r"[aeiouy]\w*([^aeiou]|qu)(en|on|om|or|ar|er|et|it|ot|op)$"
+)
+
 PRESENT_PARTICIPLE_REPLACEMENTS = (
     (re.compile(r"ie$"), r"y"),
     (
@@ -2076,9 +2095,8 @@ PRESENT_PARTICIPLE_REPLACEMENTS = (
     (re.compile(r"^(had)$"), r"hav"),
     (re.compile(r"^(hoe|be)$"), r"\g<1>"),
     (re.compile(r"([^e])e$"), r"\g<1>"),
-    (re.compile(r"er$"), r"er"),
     (re.compile(r"([aeiou]c)$"), r"\g<1>k"),
-    (re.compile(r"([^aeiou][aeiouy]([bdgmnprst]))$"), r"\g<1>\g<2>"),
+    (re.compile(r"((?:[^aeiou]|qu)[aeiouy]([bdgmnprst]))$"), r"\g<1>\g<2>"),
 )
 
 DIGIT = re.compile(r"\d")
@@ -3719,6 +3737,11 @@ class engine:
         """
         plv = self.plural_verb(word, 2)
         ans = plv
+
+        if UNSTRESSED_FINAL_SYLLABLE.search(plv) and not STRESSED_FINAL_SYLLABLE.match(
+            plv
+        ):
+            return f"{plv}ing"
 
         for regexen, repl in PRESENT_PARTICIPLE_REPLACEMENTS:
             ans, num = regexen.subn(repl, plv)
