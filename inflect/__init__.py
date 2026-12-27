@@ -1910,7 +1910,7 @@ ordinal = dict(
     twelve="twelfth",
 )
 
-ordinal_suff = re.compile(rf"({'|'.join(ordinal)})\Z")
+ordinal_suff = re.compile(rf"({'|'.join(ordinal)})\Z", re.IGNORECASE)
 
 
 # NUMBERS
@@ -3903,8 +3903,22 @@ class engine:
 
     @staticmethod
     def _sub_ord(val):
-        new = ordinal_suff.sub(lambda match: ordinal[match.group(1)], val)
-        return new + "th" * (new == val)
+        def repl(match):
+            word = match.group(1)
+            replacement = ordinal[word.lower()]
+            if word.isupper():
+                return replacement.upper()
+            if word[0].isupper():
+                return replacement.capitalize()
+            return replacement
+
+        new = ordinal_suff.sub(repl, val)
+        if new == val:
+            # No irregular suffix matched; append "th" in the case of the
+            # trailing word (e.g. "FOUR" -> "FOURTH", not "FOURth").
+            tail = re.split(r"[\s-]", val)[-1]
+            new += "TH" if tail.isupper() else "th"
+        return new
 
     @classmethod
     def _chunk_num(cls, num, decimal, group):
