@@ -1,0 +1,1 @@
+``ordinal`` now handles capitalized number words, preserving their case (e.g. ``ordinal("One")`` is ``"First"`` and ``ordinal("TWENTY-ONE")`` is ``"TWENTY-FIRST"``) instead of appending a bare ``"th"`` (``"Oneth"``).
