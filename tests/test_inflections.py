@@ -187,6 +187,23 @@ def test_ordinal():
     assert p.ordinal("one hundred and four") == "one hundred and fourth"
 
 
+def test_ordinal_capitalized_words():
+    # Capitalized number words used to miss the irregular-suffix table and
+    # get a bare "th" appended (e.g. "One" -> "Oneth").
+    p = inflect.engine()
+    assert p.ordinal("One") == "First"
+    assert p.ordinal("Two") == "Second"
+    assert p.ordinal("Twelve") == "Twelfth"
+    assert p.ordinal("Twenty") == "Twentieth"
+    assert p.ordinal("Twenty-One") == "Twenty-First"
+    assert p.ordinal("One hundred and two") == "One hundred and second"
+    assert p.ordinal("ONE") == "FIRST"
+    assert p.ordinal("TWENTY") == "TWENTIETH"
+    assert p.ordinal("TWENTY-ONE") == "TWENTY-FIRST"
+    assert p.ordinal("Four") == "Fourth"
+    assert p.ordinal("FOUR") == "FOURTH"
+
+
 def test_negative_ordinals():
     # Negative numbers used to raise a TypeError (ints) or get a bare "th"
     # suffix (strings); the suffix should follow the last digit. See #192.
