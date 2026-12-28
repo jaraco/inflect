@@ -3315,7 +3315,10 @@ class engine:
 
         mo = PL_SB_POSTFIX_ADJ_STEMS_RE.search(word)
         if mo and mo.group(2) != "":
-            return f"{self._sinoun(mo.group(1), 1, gender=gender)}{mo.group(2)}"
+            head = self._sinoun(mo.group(1), 1, gender=gender)
+            if not isinstance(head, str):
+                head = mo.group(1)
+            return f"{head}{mo.group(2)}"
 
         with contextlib.suppress(ValueError):
             return self._handle_prepositional_phrase(
