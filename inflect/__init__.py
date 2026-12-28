@@ -1879,6 +1879,16 @@ A_ordinal_an = re.compile(r"^([aefhilmnorsx]-?th)", re.IGNORECASE)
 
 A_ordinal_a = re.compile(r"^([bcdgjkpqtuvwyz]-?th)", re.IGNORECASE)
 
+# Numbers whose spoken form starts with a vowel sound: eight, eleven,
+# eighteen and eighty-something, in the leading group of the number
+# (e.g. 8, 11th, 18-wheel, 80%, 800, 8,000 and 11000, but not 110,
+# 180 or 1,800, which are spoken starting with "one").
+A_number_an = re.compile(
+    r"^(?:8\d\d|8\d|8|11|18)"
+    r"(?:(?:,\d{3})+|\d{3}(?:\d{3})*)?"
+    r"(?!\d)"
+)
+
 
 # NUMERICAL INFLECTIONS
 
@@ -1995,7 +2005,7 @@ ENDS_WITH_APOSTROPHE_S = re.compile(r"^(.+)'s?$")
 INDEFINITE_ARTICLE_TEST = re.compile(r"\A(\s*)(?:an?\s+)?(.+?)(\s*)\Z", re.IGNORECASE)
 SPECIAL_AN = re.compile(r"^[aefhilmnorsx]$", re.IGNORECASE)
 SPECIAL_A = re.compile(r"^[bcdgjkpqtuvwyz]$", re.IGNORECASE)
-SPECIAL_ABBREV_AN = re.compile(r"^[aefhilmnorsx][.-]", re.IGNORECASE)
+SPECIAL_ABBREV_AN = re.compile(r"^[aefhilmnorsx](?:[.-]|\d)", re.IGNORECASE)
 SPECIAL_ABBREV_A = re.compile(r"^[a-z][.-]", re.IGNORECASE)
 CONSONANTS = re.compile(r"^[^aeiouy]", re.IGNORECASE)
 ARTICLE_SPECIAL_EU = re.compile(r"^e[uw]", re.IGNORECASE)
@@ -3620,6 +3630,8 @@ class engine:
         # HANDLE ORDINAL FORMS
         (A_ordinal_a, "a"),
         (A_ordinal_an, "an"),
+        # HANDLE NUMBERS SPOKEN WITH A VOWEL SOUND
+        (A_number_an, "an"),
         # HANDLE SPECIAL CASES
         (A_explicit_an, "an"),
         (SPECIAL_AN, "an"),
