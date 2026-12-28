@@ -1,0 +1,1 @@
+``a`` now returns "an" before numbers spoken with a vowel sound (such as "8GB", "11th", "18-wheel" and "80%") and before a bare letter spoken by name followed by a digit (such as "X86" and "M16").
