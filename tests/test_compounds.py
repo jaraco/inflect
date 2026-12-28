@@ -98,3 +98,12 @@ def test_unit_open_compound_nouns_classical():
     for singular, plural in test_cases.items():
         assert p.plural(singular) == plural
     p.classical(all=False)
+
+
+def test_singular_postfix_adjective_compounds():
+    assert p.singular_noun("court-martial") == "court-martial"
+    assert p.singular_noun("attorney-general") == "attorney-general"
+    assert p.singular_noun("secretary general") == "secretary general"
+    assert p.singular_noun("pound-force") == "pound-force"
+    assert p.singular_noun("attorneys-general") == "attorney-general"
+    assert p.singular_noun("secretaries general") == "secretary general"
