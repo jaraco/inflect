@@ -20,6 +20,20 @@ def test_loop():
                 assert threshed == str(n)
 
 
+@pytest.mark.parametrize(
+    "num, expected",
+    [
+        ("1_000", "1,000"),
+        (" 1000 ", "1,000"),
+        ("1_000.5", "1,000.5"),
+        (" 1000.5 ", "1,000.5"),
+    ],
+)
+def test_threshold_numeric_strings(num, expected):
+    p = inflect.engine()
+    assert p.number_to_words(num, threshold=500) == expected
+
+
 def test_lines():
     p = inflect.engine()
     assert p.number_to_words(999, threshold=500) == "999"

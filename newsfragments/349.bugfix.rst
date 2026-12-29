@@ -1,0 +1,2 @@
+Fixed ``number_to_words`` corrupting underscore-separated and whitespace-padded numeric strings above ``threshold``.
+

@@ -3968,7 +3968,7 @@ class engine:
 
         # Handle "stylistic" conversions (up to a given threshold)...
         if threshold is not None and float(num) > threshold:
-            spnum = num.split(".", 1)
+            spnum = num.strip().replace("_", "").split(".", 1)
             if comma:
                 spnum[0] = _group_thousands(spnum[0], comma)
             try:
