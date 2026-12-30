@@ -915,6 +915,14 @@ class Test:
         with pytest.raises(TypeCheckError):
             p.a("")
 
+    def test_a_none_count(self):
+        p = inflect.engine()
+        assert p.a("cat", None) == "a cat"
+        p.num(2)
+        assert p.a("cat", None) == "2 cat"
+        p.num(1)
+        assert p.an("ant", None) == "an ant"
+
     def test_a_and_an_same_method(self):
         assert inflect.engine.a == inflect.engine.an
         p = inflect.engine()
