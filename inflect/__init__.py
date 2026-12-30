@@ -3648,6 +3648,9 @@ class engine:
     )
 
     def _indef_article(self, word: str, count: int | str | Any) -> str:
+        if count is None:
+            count = 1 if self.persistent_count is None else self.persistent_count
+
         mycount = self.get_count(count)
 
         if mycount != 1:
