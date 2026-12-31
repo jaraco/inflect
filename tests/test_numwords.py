@@ -54,6 +54,22 @@ def test_lines():
     )
 
 
+def test_threshold_preserves_precision_for_large_integers():
+    p = inflect.engine()
+
+    assert p.number_to_words(2**53 + 1, threshold=2**53) == "9,007,199,254,740,993"
+
+    value = 2**53 + 3
+    assert p.number_to_words(value, threshold=value) == p.number_to_words(value)
+
+
+def test_threshold_preserves_precision_for_decimal_strings():
+    p = inflect.engine()
+    value = "10.0000000000000001"
+
+    assert p.number_to_words(value, threshold=10) == value
+
+
 def test_scientific_notation_float():
     p = inflect.engine()
     assert p.number_to_words(0.000001) == "zero point zero zero zero zero zero one"
