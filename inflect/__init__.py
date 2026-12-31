@@ -3961,20 +3961,32 @@ class engine:
         parameters not remembered from last call. Departure from Perl version.
         """
         self._number_args = {"andword": andword, "zero": zero, "one": one}
+        num_value = num
         num_is_number = isinstance(num, Number)
         num = str(num)
         if num_is_number and "e" in num.lower():
             num = format(Decimal(num), "f")
 
         # Handle "stylistic" conversions (up to a given threshold)...
-        if threshold is not None and float(num) > threshold:
-            spnum = num.split(".", 1)
-            if comma:
-                spnum[0] = _group_thousands(spnum[0], comma)
+        if threshold is not None:
             try:
-                return f"{spnum[0]}.{spnum[1]}"
-            except IndexError:
-                return str(spnum[0])
+                above_threshold = (
+                    num_value > threshold
+                    if num_is_number
+                    else Decimal(num) > threshold
+                )
+            except InvalidOperation:
+                # Preserve float's handling of NaN and malformed numeric strings.
+                above_threshold = float(num) > threshold
+
+            if above_threshold:
+                spnum = num.split(".", 1)
+                if comma:
+                    spnum[0] = _group_thousands(spnum[0], comma)
+                try:
+                    return f"{spnum[0]}.{spnum[1]}"
+                except IndexError:
+                    return str(spnum[0])
 
         if group < 0 or group > 3:
             raise BadChunkingOptionError
