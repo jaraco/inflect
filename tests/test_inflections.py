@@ -279,6 +279,18 @@ def test_inflect_on_builtin_constants():
     assert p.inflect(f"num(10, {None!r}) plural('True')") == "10 Trues"
 
 
+def test_inflect_singular_noun_already_singular():
+    p = inflect.engine()
+    # Example from the README: singular_noun() returns False for a word
+    # that is already singular, but interpolation keeps the word.
+    assert (
+        p.inflect("The singular of {0} is singular_noun('{0}')".format("car"))
+        == "The singular of car is car"
+    )
+    assert p.inflect("singular_noun('cats')") == "cat"
+    assert p.inflect("singular_noun(text='car')") == "car"
+
+
 def test_inflect_keyword_args():
     p = inflect.engine()
     assert (
