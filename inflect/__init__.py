@@ -2353,7 +2353,12 @@ class engine:
         }
 
         # Call the corresponding function
-        return methods_dict[f_name](*args_list, **kwargs_list)
+        result = methods_dict[f_name](*args_list, **kwargs_list)
+        if result is False:
+            # singular_noun() returns False for an already-singular noun;
+            # in interpolated text, keep the word unchanged instead.
+            return kwargs_list["text"] if "text" in kwargs_list else args_list[0]
+        return result
 
     # 0. PERFORM GENERAL INFLECTIONS IN A STRING
 
